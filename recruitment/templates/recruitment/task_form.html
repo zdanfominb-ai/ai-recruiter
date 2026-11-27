@@ -1,0 +1,18 @@
+{% extends "recruitment/base.html" %}
+{% block title %}Задача | AI Recruiter{% endblock %}
+{% block location %}Задачи / Карточка{% endblock %}
+{% block content %}
+<div class="narrow">
+    <a class="back-link" href="{% url 'tasks' %}">← К задачам</a>
+    <header class="page-header"><h1>{% if editing %}Редактирование задачи{% else %}Новая задача{% endif %}</h1></header>
+    <form method="post" class="surface form-card">
+        {% csrf_token %}
+        {% if not editing %}<input type="hidden" name="request_key" value="{{ task.pk }}">{% endif %}
+        {% include "recruitment/components/form_fields.html" %}
+        <div class="form-footer actions">
+            <button class="button primary" type="submit">Сохранить</button>
+            {% if editing and can_delete %}<a class="button danger-button" href="{% url 'delete_task' task.pk %}">Удалить задачу</a>{% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}

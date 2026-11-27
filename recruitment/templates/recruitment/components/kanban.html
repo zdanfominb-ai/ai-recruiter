@@ -1,0 +1,64 @@
+{% load recruitment_ui %}
+<div id="kanban-board" class="kanban-board" data-status-filter="{{ status_filter }}"
+     tabindex="0" role="region" aria-label="Доска кандидатов">
+    {% if can_change_status %}
+        <div hidden id="kanban-csrf">{% csrf_token %}</div>
+    {% endif %}
+    {% for column in board_columns %}
+        <section class="kanban-column" data-status="{{ column.status }}" aria-labelledby="column-title-{{ forloop.counter }}">
+            <header class="kanban-column-header">
+                <h3 id="column-title-{{ forloop.counter }}" class="badge {{ column.status|status_tone }}">
+                    <span class="dot"></span>{{ column.status|default:"Без статуса" }}
+                </h3>
+                <span class="count" data-column-count aria-label="Кандидатов: {{ column.candidates|length }}">{{ column.candidates|length }}</span>
+            </header>
+            <div class="kanban-cards">
+                {% for candidate in column.candidates %}
+                    <article class="surface kanban-card" {% if can_change_status %}data-status-url="{% url 'update_candidate_status' candidate.pk %}"{% endif %}>
+                        <div class="identity">
+                            <span class="avatar" aria-hidden="true">{{ candidate.name|initials }}</span>
+                            <div>
+                                <a class="person-name" draggable="false" href="{% url 'edit_candidate' candidate.pk %}">{{ candidate.name|default:"Не указано" }}</a>
+                                <p class="small muted">{{ candidate.position|default:"Должность не указана" }}</p>
+                            </div>
+                            {% if can_change_status %}
+                                <span class="kanban-grip" aria-hidden="true" title="Перетащить карточку">
+                                    {% include "recruitment/components/icon.html" with name="grip" %}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <dl class="metadata kanban-meta">
+                            <div><dt>Вакансия</dt><dd>{{ candidate.vacancy|default:"Не назначена" }}</dd></div>
+                            <div><dt>Стаж</dt><dd>{{ candidate.experience|experience_label }}</dd></div>
+                        </dl>
+                        {% with skills=candidate.skills|skill_labels %}
+                            <div class="chips" aria-label="Основные навыки">
+                                {% for skill in skills|slice:":3" %}<span class="chip">{{ skill }}</span>{% empty %}<span class="small muted">Навыки не указаны</span>{% endfor %}
+                                {% if skills|length > 3 %}<span class="count" aria-label="Ещё навыков: {{ skills|length|add:'-3' }}">+{{ skills|length|add:"-3" }}</span>{% endif %}
+                            </div>
+                        {% endwith %}
+                        <div class="kanban-actions actions">
+                            <a class="button ghost" draggable="false" href="{% url 'edit_candidate' candidate.pk %}">{% include "recruitment/components/icon.html" with name="edit" %}Карточка</a>
+                            <a class="button ghost" draggable="false" href="{% url 'candidate_analysis' candidate.pk %}">{% include "recruitment/components/icon.html" with name="sparkles" %}ИИ-анализ</a>
+                        </div>
+                        {% if can_change_status %}
+                            <form class="kanban-move" aria-label="Переместить кандидата {{ candidate.name }}" hidden>
+                                <select aria-label="Новый статус для {{ candidate.name }}">
+                                    {% if not candidate.status %}<option value="" selected disabled>Без статуса</option>{% endif %}
+                                    {% for status in status_options %}
+                                        <option value="{{ status }}" {% if status == candidate.status %}selected{% endif %}>{{ status }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="button" type="submit" disabled aria-label="Переместить кандидата {{ candidate.name }}">Сменить</button>
+                            </form>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+            <p class="kanban-empty small muted" {% if column.candidates %}hidden{% endif %}>Нет кандидатов</p>
+        </section>
+    {% endfor %}
+</div>
+<div class="empty" id="kanban-empty-filter" {% if candidates %}hidden{% endif %}>
+    <h3>Кандидаты не найдены</h3>
+</div>

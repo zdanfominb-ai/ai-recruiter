@@ -1,0 +1,7 @@
+<article class="stat-card">
+    <div class="stat-top">
+        <span class="stat-icon {{ tone }}">{% include "recruitment/components/icon.html" with name=icon %}</span>
+        <span>{{ label }}</span>
+    </div>
+    <strong class="stat-value"{% if counter_id %} id="{{ counter_id }}"{% endif %}>{{ value }}</strong>
+</article>

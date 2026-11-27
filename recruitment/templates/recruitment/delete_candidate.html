@@ -1,0 +1,19 @@
+{% extends "recruitment/base.html" %}
+{% block title %}Удаление кандидата | AI Recruiter{% endblock %}
+{% block location %}Кандидаты / Удаление{% endblock %}
+{% block content %}
+<div class="narrow narrow-small">
+    <a class="back-link" href="{% url 'dashboard' %}">{% include "recruitment/components/icon.html" with name="left" %}К кандидатам</a>
+    <section class="surface content-card confirm-card">
+        <span class="empty-icon danger">{% include "recruitment/components/icon.html" with name="trash" %}</span>
+        <h1>Удаление кандидата</h1>
+        <p>Вы собираетесь удалить карточку <strong>{{ candidate.name|default:"Не указано" }}</strong> и её историю анализов.</p>
+        <p class="muted">Это действие нельзя отменить.</p>
+        <form method="post" class="actions">
+            {% csrf_token %}
+            <a href="{% url 'dashboard' %}" class="button">Отмена</a>
+            <button type="submit" class="button danger-button">{% include "recruitment/components/icon.html" with name="trash" %}Удалить кандидата</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

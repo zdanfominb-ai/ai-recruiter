@@ -1,0 +1,23 @@
+{% load recruitment_ui %}
+{% with sections=entry|report_sections %}
+    {% if sections %}
+        <div class="report">
+            {% for section in sections %}
+                <section class="report-section">
+                    {% if section.heading %}<h3>{{ section.heading }}</h3>{% endif %}
+                    {% for line in section.lines %}
+                        <div class="report-line">{{ line.text }}</div>
+                        {% for quote in line.quotes %}
+                            <details class="resume-quote">
+                                <summary>Цитата из резюме · {{ quote.label }}</summary>
+                                <blockquote>{{ quote.text }}</blockquote>
+                            </details>
+                        {% endfor %}
+                    {% endfor %}
+                </section>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="report legacy-report">{{ entry.result }}</div>
+    {% endif %}
+{% endwith %}

@@ -1,0 +1,65 @@
+{% extends "recruitment/base.html" %}
+{% load static %}
+{% block title %}Импорт резюме | AI Recruiter{% endblock %}
+{% block location %}Импорт резюме{% endblock %}
+{% block extra_js %}<script defer src="{% static 'recruitment/upload.js' %}"></script>{% endblock %}
+{% block content %}
+<header class="page-header"><div><h1>Импорт резюме</h1><p class="muted">Загрузите до 20 документов. Карточки кандидатов будут созданы по мере обработки файлов.</p></div></header>
+{% if matches %}
+    <section class="surface content-card narrow narrow-small">
+        <span class="empty-icon warning">{% include "recruitment/components/icon.html" with name="alert" %}</span>
+        <h2>Кандидат с такой почтой уже есть</h2>
+        {% for match in matches %}
+            <div class="duplicate-row">
+                <span>{{ match.name|default:"Не указано" }} <span class="muted small">· № {{ match.pk }}</span></span>
+                <a class="button" href="{% url 'edit_candidate' match.pk %}">Открыть карточку</a>
+            </div>
+        {% endfor %}
+        <div class="card-footer"><a class="button ghost" href="{% url 'dashboard' %}">Отменить загрузку</a></div>
+    </section>
+{% else %}
+    <div class="upload-layout">
+        <section class="surface content-card">
+            <h2>Выберите резюме</h2>
+            {% if error %}<div class="alert" role="alert">{% include "recruitment/components/icon.html" with name="alert" %}<span>{{ error }}</span></div>{% endif %}
+            <form method="post" action="{% url 'create_resume_batch' %}" enctype="multipart/form-data" id="upload-form" data-loading="upload-loading">
+                {% csrf_token %}
+                <input type="hidden" name="batch_token" value="{{ batch_token }}">
+                <label class="drop-zone" id="drop-zone" for="resume-file">
+                    <input type="file" name="resume" id="resume-file" class="visually-hidden" accept=".pdf,.docx" aria-describedby="upload-formats upload-error" multiple required>
+                    <span class="drop-icon">{% include "recruitment/components/icon.html" with name="upload" %}</span>
+                    <strong>Перетащите резюме сюда</strong>
+                    <span class="muted">или <span class="accent-text">выберите файлы</span></span>
+                    <span class="format-list" id="upload-formats">
+                        <span class="chip">{% include "recruitment/components/icon.html" with name="file" %}PDF</span>
+                        <span class="chip">{% include "recruitment/components/icon.html" with name="file" %}DOCX</span>
+                        <span class="small muted">до 10 МБ на файл · до 20 файлов</span>
+                    </span>
+                </label>
+                <p class="alert" id="upload-error" role="alert" hidden></p>
+                <p class="small muted" id="selected-count" role="status" hidden></p>
+                <ul class="resume-file-list" id="selected-files" aria-label="Выбранные резюме"></ul>
+                <template id="selected-file-template">
+                    <li class="selected-file">
+                        <span class="stat-icon accent">{% include "recruitment/components/icon.html" with name="file" %}</span>
+                        <span><strong data-file-name></strong><small class="muted" data-file-size></small></span>
+                        <button type="button" class="icon-button" data-remove-file>{% include "recruitment/components/icon.html" with name="x" %}</button>
+                    </li>
+                </template>
+                <div class="card-footer actions">
+                    <button class="button primary" id="upload-submit" type="submit">{% include "recruitment/components/icon.html" with name="sparkles" %}Начать обработку</button>
+                </div>
+            </form>
+            <div class="loading-state" id="upload-loading" role="status" hidden>
+                <span class="spinner" aria-hidden="true"></span><span><strong>Загружаем файлы</strong><small>Резюме появятся в очереди после загрузки.</small></span>
+            </div>
+        </section>
+        <aside class="surface content-card upload-guide">
+            <span class="stat-icon accent">{% include "recruitment/components/icon.html" with name="file" %}</span>
+            <h2>После загрузки</h2>
+            <p class="muted">Резюме обрабатываются по одному. Новые кандидаты получают статус «{{ default_status }}», а дубликаты и ошибки отмечаются в отчёте.</p>
+            <div class="notice small">{% include "recruitment/components/icon.html" with name="shield" %}<span>Документ обрабатывается локально.</span></div>
+        </aside>
+    </div>
+{% endif %}
+{% endblock %}

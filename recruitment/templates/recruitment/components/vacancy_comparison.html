@@ -1,0 +1,41 @@
+{% load recruitment_ui %}
+<article class="surface content-card">
+    <div class="card-heading">
+        <h3>{{ item.title }}</h3>
+        {% if allow_assignment and candidate.vacancy_id == item.id %}<span class="badge accent">Назначена</span>{% endif %}
+    </div>
+    <p class="small muted">Совпадения по обязательным навыкам: {{ item.matched|length }} из {{ item.total }}</p>
+    {% if item.description %}
+        <details class="snapshot"><summary>Описание вакансии</summary><p class="long-text">{{ item.description }}</p></details>
+    {% endif %}
+    <dl class="metadata">
+        <div><dt>Требуемый стаж{% if item.commercial_required %} · коммерческий{% endif %}</dt><dd>{{ item.min_experience|experience_label }}</dd></div>
+        <div><dt>Общий стаж</dt><dd>{{ item.experience|experience_label }}</dd></div>
+        <div><dt>Коммерческий стаж</dt><dd>{{ item.commercial_experience|experience_label }}</dd></div>
+    </dl>
+    <div class="field-label">Совпадают по названию</div>
+    <div class="chips">{% for skill in item.matched %}<span class="chip success">{{ skill }}</span>{% empty %}<span class="small muted">Нет точных совпадений</span>{% endfor %}</div>
+    <div class="field-label">Недостающие сведения</div>
+    <div class="chips">{% for skill in item.unlisted %}<span class="chip warning">{{ skill }}</span>{% empty %}<span class="small muted">Нет отдельных пробелов в сведениях</span>{% endfor %}</div>
+    <div class="field-label">Неподтверждённые навыки</div>
+    <div class="chips">{% for skill in item.unconfirmed %}<span class="chip">{{ skill }}</span>{% empty %}<span class="small muted">Нет навыков в этой группе</span>{% endfor %}</div>
+    <p class="small muted">{{ item.experience_note }}</p>
+    <p>{{ item.explanation }}</p>
+    {% for evidence in item.evidence %}
+        <details class="resume-quote">
+            <summary>Цитата из резюме · {{ evidence.label }}{% if evidence.kind == "plan" %} · планы обучения{% endif %}</summary>
+            <blockquote>{{ evidence.text }}</blockquote>
+        </details>
+    {% endfor %}
+    {% for quote in item.experience_quotes %}
+        <details class="resume-quote"><summary>Цитата из резюме · Стаж</summary><blockquote>{{ quote }}</blockquote></details>
+    {% endfor %}
+    {% if allow_assignment and candidate.vacancy_id != item.id %}
+        <form class="card-footer" action="{% url 'candidate_matching' candidate.pk %}" method="post" data-confirm="Назначить эту вакансию кандидату?">
+            {% csrf_token %}
+            <input type="hidden" name="vacancy_id" value="{{ item.id }}">
+            <input type="hidden" name="return_to" value="analysis">
+            <button type="submit" class="button">Назначить вакансию</button>
+        </form>
+    {% endif %}
+</article>

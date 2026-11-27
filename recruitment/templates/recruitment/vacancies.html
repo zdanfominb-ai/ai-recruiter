@@ -1,0 +1,45 @@
+{% extends "recruitment/base.html" %}
+{% block title %}Вакансии | AI Recruiter{% endblock %}
+{% block location %}Вакансии{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div><h1>Вакансии</h1><p class="muted">Управляйте вакансиями и требованиями для подбора кандидатов.</p></div>
+    <a class="button primary" href="{% url 'add_vacancy' %}">{% include "recruitment/components/icon.html" with name="plus" %}Новая вакансия</a>
+</header>
+<section class="stats stats-two" aria-label="Сводка по вакансиям">
+    {% include "recruitment/components/stat.html" with label="Всего вакансий" value=total_vacancies icon="briefcase" tone="accent" %}
+    {% include "recruitment/components/stat.html" with label="Активные вакансии" value=active_vacancies icon="activity" tone="success" %}
+</section>
+<h2 class="listing-title">Все вакансии</h2>
+<div class="card-grid">
+    {% for vacancy in vacancies %}
+        <article class="surface content-card vacancy-card{% if not vacancy.is_active %} closed-card{% endif %}">
+            <div class="card-heading">
+                <span class="stat-icon accent">{% include "recruitment/components/icon.html" with name="briefcase" %}</span>
+                <span class="badge {% if vacancy.is_active %}success{% else %}neutral{% endif %}"><span class="dot"></span>{% if vacancy.is_active %}Активна{% else %}Закрыта{% endif %}</span>
+            </div>
+            <h3>{{ vacancy.title }}</h3>
+            <p class="muted long-text">{{ vacancy.description }}</p>
+            <div class="field-label">Обязательные навыки</div>
+            {% include "recruitment/components/skills.html" with value=vacancy.required_skills %}
+            <dl class="metadata">
+                <div><dt>Минимальный стаж</dt><dd>{{ vacancy.min_experience }} г.</dd></div>
+                <div><dt>Кандидаты</dt><dd>{{ vacancy.candidate_count }}</dd></div>
+            </dl>
+            <footer class="card-footer actions">
+                <a class="button" href="{% url 'edit_vacancy' vacancy.id %}">{% include "recruitment/components/icon.html" with name="edit" %}Редактировать</a>
+                <form method="post" action="{% url 'delete_vacancy' vacancy.id %}" data-confirm="Удалить эту вакансию?">
+                    {% csrf_token %}
+                    <button class="button ghost danger-text" type="submit">{% include "recruitment/components/icon.html" with name="trash" %}Удалить</button>
+                </form>
+            </footer>
+        </article>
+    {% empty %}
+        <section class="surface empty">
+            <span class="empty-icon">{% include "recruitment/components/icon.html" with name="briefcase" %}</span>
+            <h3>Вакансии пока отсутствуют.</h3>
+            <a class="button" href="{% url 'add_vacancy' %}">Добавить вакансию</a>
+        </section>
+    {% endfor %}
+</div>
+{% endblock %}

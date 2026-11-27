@@ -1,0 +1,15 @@
+.meeting-toolbar, .meeting-list-row { flex-wrap: wrap; }
+.meeting-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.weekday { color: var(--muted); text-align: center; }
+.meeting-day { min-width: 0; min-height: 62px; padding: 5px; border: 1px solid var(--line); border-radius: var(--control); background: var(--inset); }
+.meeting-day.current-day { border-color: var(--focus); }
+.calendar-meeting { display: block; margin-top: 4px; padding: 4px; border-radius: 5px; background: var(--purple-bg); color: var(--purple); font-size: var(--font-caption); overflow-wrap: anywhere; }
+.calendar-meeting small { display: block; }
+.meeting-list-row { justify-content: space-between; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+    .meeting-calendar { gap: 3px; }
+    .meeting-day { padding: 3px; min-height: 44px; }
+    .calendar-meeting { padding: 2px; }
+    .calendar-meeting strong { font-size: 11px; }
+    .calendar-details { display: none; }
+}

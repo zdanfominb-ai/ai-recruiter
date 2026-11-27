@@ -1,0 +1,94 @@
+{% load static %}
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AI Recruiter{% endblock %}</title>
+    <script src="{% static 'recruitment/preferences.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'recruitment/app.css' %}">
+    <script defer src="{% static 'recruitment/app.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</head>
+<body>
+    {% with route=request.resolver_match.url_name %}
+    <a class="skip-link" href="#main-content">К содержимому</a>
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="{% url 'overview' %}" aria-label="AI Recruiter, обзор">
+            <span class="brand-mark">{% include "recruitment/components/icon.html" with name="scan" %}</span>
+            <span class="brand-label">AI Recruiter</span>
+        </a>
+        <p class="nav-heading">Рабочее пространство</p>
+        <nav aria-label="Основная навигация">
+            <a class="nav-link" href="{% url 'overview' %}" title="Обзор" {% if route == 'overview' %}aria-current="page"{% endif %}>
+                {% include "recruitment/components/icon.html" with name="overview" %}<span>Обзор</span>
+            </a>
+            <a class="nav-link" href="{% url 'dashboard' %}" title="Кандидаты" {% if route == 'dashboard' or route == 'add_candidate' or route == 'edit_candidate' or route == 'delete_candidate' or route == 'candidate_analysis' or route == 'candidate_matching' %}aria-current="page"{% endif %}>
+                {% include "recruitment/components/icon.html" with name="users" %}<span>Кандидаты</span>
+            </a>
+            <a class="nav-link" href="{% url 'vacancies' %}" title="Вакансии" {% if route == 'vacancies' or route == 'add_vacancy' or route == 'edit_vacancy' %}aria-current="page"{% endif %}>
+                {% include "recruitment/components/icon.html" with name="briefcase" %}<span>Вакансии</span>
+            </a>
+            <a class="nav-link" href="{% url 'upload_resume' %}" title="Импорт резюме" {% if route == 'upload_resume' or route == 'create_resume_batch' or route == 'resume_batch' %}aria-current="page"{% endif %}>
+                {% include "recruitment/components/icon.html" with name="upload" %}<span>Импорт резюме</span>
+            </a>
+            <a class="nav-link" href="{% url 'interviews' %}" title="Собеседования" {% if route == 'interviews' or route == 'add_interview' or route == 'edit_interview' %}aria-current="page"{% endif %}>
+                {% include "recruitment/components/icon.html" with name="calendar" %}<span>Собеседования</span>
+            </a>
+            <a class="nav-link" href="{% url 'tasks' %}" title="Задачи" {% if route == 'tasks' or route == 'add_task' or route == 'edit_task' or route == 'delete_task' %}aria-current="page"{% endif %}>
+                {% include "recruitment/components/icon.html" with name="list" %}<span>Задачи</span>
+                {% if unfinished_task_count %}<span class="count nav-count" aria-label="Мои незавершённые задачи: {{ unfinished_task_count }}">{{ unfinished_task_count }}</span>{% endif %}
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            {% if request.user.is_staff %}
+            <p class="nav-heading">Система</p>
+            <nav aria-label="Система">
+            <a class="nav-link" href="{% url 'admin:index' %}" title="Администрирование">
+                {% include "recruitment/components/icon.html" with name="settings" %}<span>Администрирование</span>
+            </a>
+            </nav>
+            {% endif %}
+            {% if request.user.is_authenticated %}
+                <div class="account" title="{{ request.user.get_username }}">
+                    <span class="avatar account-avatar" aria-hidden="true">{{ request.user.get_username|slice:":1"|upper }}</span>
+                    <span class="account-copy">
+                        <strong>{{ request.user.get_full_name|default:request.user.get_username }}</strong>
+                        <small>{% if request.user.is_staff %}Администратор{% else %}Пользователь{% endif %}</small>
+                    </span>
+                </div>
+            {% endif %}
+        </div>
+    </aside>
+    <div class="workspace">
+        <header class="topbar">
+            <div class="topbar-start">
+                <button type="button" class="icon-button" id="nav-toggle" aria-controls="sidebar" aria-label="Свернуть меню" title="Меню">
+                    {% include "recruitment/components/icon.html" with name="panel" %}
+                </button>
+                <span class="topbar-divider" aria-hidden="true"></span>
+                <span class="topbar-location">{% block location %}Подбор персонала{% endblock %}</span>
+            </div>
+            <button type="button" class="icon-button theme-control" id="theme-toggle" aria-label="Включить светлую тему" title="Сменить тему">
+                {% include "recruitment/components/icon.html" with name="sun" %}
+                {% include "recruitment/components/icon.html" with name="moon" %}
+            </button>
+        </header>
+        <main tabindex="-1" class="main" id="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% if messages %}
+        <div class="toasts" aria-live="polite">
+            {% for message in messages %}
+                <div class="toast {{ message.tags }}" role="status">
+                    {% include "recruitment/components/icon.html" with name="check" %}
+                    <span>{{ message }}</span>
+                    <button type="button" class="icon-button" data-dismiss-toast aria-label="Закрыть уведомление">{% include "recruitment/components/icon.html" with name="x" %}</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% endwith %}
+</body>
+</html>

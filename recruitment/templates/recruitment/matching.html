@@ -1,0 +1,49 @@
+{% extends "recruitment/base.html" %}
+{% load recruitment_ui %}
+{% block title %}Сравнение вакансий | AI Recruiter{% endblock %}
+{% block location %}Кандидаты / Сравнение вакансий{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'dashboard' %}">{% include "recruitment/components/icon.html" with name="left" %}К кандидатам</a>
+<header class="page-header">
+    <div><h1>Сравнение вакансий</h1><p class="muted">Сопоставьте навыки кандидата с требованиями открытых вакансий.</p></div>
+    <a class="button" href="{% url 'edit_candidate' candidate.pk %}">{% include "recruitment/components/icon.html" with name="user" %}Карточка кандидата</a>
+</header>
+<section class="surface content-card candidate-overview">
+    <h2>{{ candidate.name|default:"Не указано" }}</h2>
+    <p class="muted">{{ candidate.position|default:"Не указано" }} · Указанный стаж: {{ candidate.experience|experience_label }}</p>
+    <div class="field-label">Заявленные навыки</div>
+    {% include "recruitment/components/skills.html" with value=candidate.skills %}
+    <p class="small muted">Текущая вакансия: {{ candidate.vacancy|default:"Не назначена" }}</p>
+</section>
+<p class="notice small">{% include "recruitment/components/icon.html" with name="list" %}<span>Сравнение использует названия навыков. Проверьте исходные данные и стаж перед оценкой кандидата.</span></p>
+<div class="card-grid">
+    {% for item in comparisons %}
+        <article class="surface content-card vacancy-card">
+            <div class="card-heading">
+                <span class="stat-icon accent">{% include "recruitment/components/icon.html" with name="briefcase" %}</span>
+                {% if candidate.vacancy_id == item.vacancy.id %}<span class="badge accent"><span class="dot"></span>Текущая вакансия</span>{% endif %}
+            </div>
+            <h2>{{ item.vacancy.title }}</h2>
+            <p class="muted long-text">{{ item.vacancy.description }}</p>
+            <dl class="metadata">
+                <div><dt>Указанный стаж</dt><dd>{{ candidate.experience|experience_label }}</dd></div>
+                <div><dt>Требуемый стаж</dt><dd>{{ item.vacancy.min_experience }} г.</dd></div>
+            </dl>
+            {% if item.total %}
+                <div class="field-label">Совпавшие навыки <span class="count">{{ item.matched|length }} из {{ item.total }}</span></div>
+                <div class="chips">{% for skill in item.matched %}<span class="chip success">{{ skill }}</span>{% empty %}<span class="muted">Нет точных совпадений.</span>{% endfor %}</div>
+                <div class="field-label">Не найдены в списке кандидата</div>
+                <div class="chips">{% for skill in item.missing %}<span class="chip warning">{{ skill }}</span>{% empty %}<span class="muted">Все указанные названия найдены.</span>{% endfor %}</div>
+            {% else %}<p class="muted">Требуемые навыки не указаны.</p>{% endif %}
+            {% if candidate.vacancy_id != item.vacancy.id %}
+                <form class="card-footer" method="post" data-confirm="Назначить эту вакансию кандидату?">
+                    {% csrf_token %}<input type="hidden" name="vacancy_id" value="{{ item.vacancy.id }}">
+                    <button class="button primary" type="submit">Назначить вакансию</button>
+                </form>
+            {% endif %}
+        </article>
+    {% empty %}
+        <div class="surface empty"><span class="empty-icon">{% include "recruitment/components/icon.html" with name="briefcase" %}</span><h3>Активных вакансий пока нет.</h3><a class="button" href="{% url 'vacancies' %}">К вакансиям</a></div>
+    {% endfor %}
+</div>
+{% endblock %}

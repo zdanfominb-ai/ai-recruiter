@@ -1,0 +1,62 @@
+{% extends "recruitment/base.html" %}
+{% load static %}
+{% block title %}Собеседования | AI Recruiter{% endblock %}
+{% block location %}Собеседования{% endblock %}
+{% block extra_js %}<link rel="stylesheet" href="{% static 'recruitment/interviews.css' %}">{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div><h1>Собеседования</h1><p class="muted">Планирование и результаты встреч · время московское</p></div>
+    <a class="button primary" href="{% url 'add_interview' %}">{% include "recruitment/components/icon.html" with name="plus" %}Назначить собеседование</a>
+</header>
+<section class="surface content-card">
+    <nav class="actions" aria-label="Вид собеседований">
+        <a class="button{% if view_mode == 'calendar' %} primary{% endif %}" href="?view=calendar"{% if view_mode == 'calendar' %} aria-current="page"{% endif %}>Календарь</a>
+        <a class="button{% if view_mode == 'list' %} primary{% endif %}" href="?view=list"{% if view_mode == 'list' %} aria-current="page"{% endif %}>Список</a>
+    </nav>
+    {% if view_mode == "calendar" %}
+        <div class="card-heading meeting-toolbar">
+            <h2>{{ month_label }}</h2>
+            <nav class="actions" aria-label="Месяц календаря">
+                {% if previous_month %}<a class="button" href="?month={{ previous_month }}" aria-label="Предыдущий месяц">←</a>{% endif %}
+                <a class="button" href="?month={{ today|date:'Y-m' }}">Текущий месяц</a>
+                {% if next_month %}<a class="button" href="?month={{ next_month }}" aria-label="Следующий месяц">→</a>{% endif %}
+            </nav>
+        </div>
+        {% if not has_meetings %}<p class="muted">На этом календаре пока нет собеседований.</p>{% endif %}
+        <div class="meeting-calendar" aria-label="Календарь на {{ month_label }}">
+            <span class="weekday">Пн</span><span class="weekday">Вт</span><span class="weekday">Ср</span><span class="weekday">Чт</span><span class="weekday">Пт</span><span class="weekday">Сб</span><span class="weekday">Вс</span>
+            {% for week in weeks %}{% for cell in week %}
+                <div class="meeting-day{% if cell.day.month != month.month %} muted{% endif %}{% if cell.day == today %} current-day{% endif %}">
+                    <time datetime="{{ cell.day|date:'Y-m-d' }}">{% if cell.day == today %}<strong>{{ cell.day|date:"j" }}</strong>{% else %}{{ cell.day|date:"j" }}{% endif %}</time>
+                    {% for meeting in cell.meetings %}
+                        <a class="calendar-meeting" href="{% url 'edit_interview' meeting.pk %}" aria-label="{{ meeting.starts_at|date:'H:i' }} · {{ meeting.candidate|default:'Кандидат удалён' }} · {{ meeting.get_status_display }}">
+                            <strong>{{ meeting.starts_at|date:"H:i" }}</strong>
+                            <span class="calendar-details"> · {{ meeting.candidate|default:"Кандидат удалён" }}<small>{{ meeting.get_status_display }}</small></span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% endfor %}{% endfor %}
+        </div>
+    {% else %}
+        <nav class="actions" aria-label="Период списка собеседований">
+            <a class="button{% if not past %} primary{% endif %}" href="?view=list"{% if not past %} aria-current="page"{% endif %}>Предстоящие</a>
+            <a class="button{% if past %} primary{% endif %}" href="?view=list&amp;period=past"{% if past %} aria-current="page"{% endif %}>Прошедшие и отменённые</a>
+        </nav>
+        {% for meeting in page %}
+            <article class="notice meeting-list-row">
+                <div><a class="person-name" href="{% url 'edit_interview' meeting.pk %}">{{ meeting.candidate|default:"Кандидат удалён" }}</a>
+                    <p class="small muted">{{ meeting.vacancy|default:"Вакансия удалена" }} · {{ meeting.get_format_display }} · {{ meeting.duration }} мин.</p>
+                </div>
+                <div><time datetime="{{ meeting.starts_at|date:'c' }}">{{ meeting.starts_at|date:"d.m.Y H:i" }}</time> <span class="badge neutral">{{ meeting.get_status_display }}</span></div>
+            </article>
+        {% empty %}<p class="muted">В этом списке пока нет собеседований.</p>{% endfor %}
+        {% if page.has_other_pages %}
+            <nav class="actions" aria-label="Страницы списка">
+                {% if page.has_previous %}<a class="button" href="{% querystring page=page.previous_page_number %}">Назад</a>{% endif %}
+                <span class="small muted">{{ page.number }} из {{ page.paginator.num_pages }}</span>
+                {% if page.has_next %}<a class="button" href="{% querystring page=page.next_page_number %}">Вперёд</a>{% endif %}
+            </nav>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

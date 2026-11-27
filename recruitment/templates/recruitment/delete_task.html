@@ -1,0 +1,14 @@
+{% extends "recruitment/base.html" %}
+{% block title %}Удаление задачи | AI Recruiter{% endblock %}
+{% block location %}Задачи / Удаление{% endblock %}
+{% block content %}
+<section class="narrow narrow-small surface content-card confirm-card">
+    <h1>Удаление задачи</h1>
+    <p>Удалить задачу «{{ task.title }}»?</p>
+    <form method="post" class="actions">
+        {% csrf_token %}
+        <a class="button" href="{% url 'edit_task' task.pk %}">Отмена</a>
+        <button class="button danger-button" type="submit">Удалить</button>
+    </form>
+</section>
+{% endblock %}

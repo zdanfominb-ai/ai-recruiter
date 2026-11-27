@@ -1,0 +1,133 @@
+{% extends "recruitment/base.html" %}
+{% load recruitment_ui static %}
+{% block title %}Обзор | AI Recruiter{% endblock %}
+{% block location %}Обзор{% endblock %}
+{% block extra_js %}<link rel="stylesheet" href="{% static 'recruitment/overview.css' %}">{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div><h1>Обзор</h1><p class="muted">Кандидаты, воронка найма и последние действия.</p></div>
+    <div class="actions" aria-label="Быстрые действия">
+        <a class="button primary" href="{% url 'add_candidate' %}">{% include "recruitment/components/icon.html" with name="plus" %}Добавить кандидата</a>
+        <a class="button" href="{% url 'upload_resume' %}">{% include "recruitment/components/icon.html" with name="upload" %}Импортировать резюме</a>
+        <a class="button" href="{% url 'add_vacancy' %}">{% include "recruitment/components/icon.html" with name="briefcase" %}Создать вакансию</a>
+        <a class="button" href="{% url 'add_interview' %}">{% include "recruitment/components/icon.html" with name="calendar" %}Назначить собеседование</a>
+        <a class="button" href="{% url 'add_task' %}">{% include "recruitment/components/icon.html" with name="list" %}Создать задачу</a>
+    </div>
+</header>
+<section class="stats" aria-label="Сводка по подбору">
+    {% include "recruitment/components/stat.html" with label="Всего кандидатов" value=total_candidates icon="users" tone="neutral" %}
+    {% include "recruitment/components/stat.html" with label="Новые кандидаты" value=new_candidates icon="user" tone="accent" %}
+    {% include "recruitment/components/stat.html" with label="Активные вакансии" value=active_vacancies icon="briefcase" tone="success" %}
+    {% include "recruitment/components/stat.html" with label="Назначенные собеседования" value=scheduled_interviews icon="calendar" tone="info" %}
+</section>
+<div class="card-grid overview-grid">
+    <section class="surface content-card">
+        <div class="card-heading">
+            <h2>Распределение по статусам</h2>
+            <a class="button ghost" href="{% url 'dashboard' %}?view=board">Открыть доску</a>
+        </div>
+        {% if total_candidates %}
+            <ul class="overview-list">
+                {% for item in distribution %}
+                    <li class="overview-status">
+                        <span class="badge {{ item.tone|status_tone }}"><span class="dot"></span>{{ item.name }}</span>
+                        <progress aria-label="{{ item.name }}" max="{{ total_candidates }}" value="{{ item.count }}"></progress>
+                        <strong>{{ item.count }}</strong>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Распределение появится после добавления кандидатов.</p>
+        {% endif %}
+    </section>
+    <section class="surface content-card">
+        <div class="card-heading overview-heading">
+            <h2>Поступление резюме</h2>
+            <nav class="actions" aria-label="Период поступления резюме">
+                <a class="button{% if period == 7 %} primary{% endif %}" href="?period=7"{% if period == 7 %} aria-current="page"{% endif %}>7 дней</a>
+                <a class="button{% if period == 30 %} primary{% endif %}" href="?period=30"{% if period == 30 %} aria-current="page"{% endif %}>30 дней</a>
+            </nav>
+        </div>
+        <p class="small muted">Файлы, поступившие через массовый импорт, включая дубликаты и ошибки.</p>
+        {% if trend_total %}
+            <p>Получено файлов: <strong>{{ trend_total }}</strong></p>
+            <div class="overview-chart">
+                {% for item in trend %}
+                    {% widthratio item.count trend_max 100 as height %}
+                    <div class="overview-bar" style="--bar-height: {{ height }}%;" title="{{ item.day|date:'d.m' }} · {{ item.count }}">
+                        <span aria-hidden="true"></span>
+                        {% if forloop.first or forloop.last or forloop.counter|divisibleby:10 %}<small aria-hidden="true">{{ item.day|date:"d.m" }}</small>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <details class="snapshot">
+                <summary>Данные по дням</summary>
+                <ul class="overview-list">
+                    {% for item in trend %}<li>{{ item.day|date:"d.m.Y" }} · {{ item.count }}</li>{% endfor %}
+                </ul>
+            </details>
+        {% else %}
+            <p class="muted">За выбранный период файлов в массовом импорте нет.</p>
+        {% endif %}
+    </section>
+</div>
+<div class="card-grid overview-grid">
+    <section class="surface content-card">
+        <h2>Последние кандидаты</h2>
+        <ul class="overview-list">
+            {% for candidate in recent_candidates %}
+                <li class="overview-row">
+                    <div><a class="person-name" href="{% url 'edit_candidate' candidate.pk %}">{{ candidate }}</a><div class="small muted">{{ candidate.vacancy|default:"Вакансия не назначена" }}</div></div>
+                    <time class="small muted" datetime="{{ candidate.created_at|date:'c' }}">{{ candidate.created_at|date:"d.m H:i" }}</time>
+                </li>
+            {% empty %}<li class="muted">Кандидатов пока нет.</li>{% endfor %}
+        </ul>
+    </section>
+    <section class="surface content-card">
+        <h2>Последние ИИ-анализы</h2>
+        <ul class="overview-list">
+            {% for entry in recent_analyses %}
+                <li class="overview-row">
+                    <div><a class="person-name" href="{% url 'candidate_analysis' entry.candidate_id %}">{{ entry.candidate }}</a><div class="small muted">{{ entry.vacancy_title }}</div></div>
+                    <time class="small muted" datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:"d.m H:i" }}</time>
+                </li>
+            {% empty %}<li class="muted">Сохранённых анализов пока нет.</li>{% endfor %}
+        </ul>
+    </section>
+    <section class="surface content-card">
+        <h2>Ближайшие собеседования</h2>
+        <ul class="overview-list">
+            {% for meeting in upcoming_interviews %}
+                <li class="overview-row">
+                    <div><a class="person-name" href="{% url 'edit_interview' meeting.pk %}">{{ meeting.candidate|default:"Кандидат удалён" }}</a>
+                    <p class="small muted">{{ meeting.vacancy|default:"Вакансия удалена" }}</p></div>
+                    <time class="small muted" datetime="{{ meeting.starts_at|date:'c' }}">{{ meeting.starts_at|date:"d.m H:i" }}</time>
+                </li>
+            {% empty %}<li class="muted">Ближайших встреч нет.</li>{% endfor %}
+        </ul>
+    </section>
+    <section class="surface content-card">
+        <h2>Предстоящие задачи</h2>
+        <ul class="overview-list">
+            {% for task in upcoming_tasks %}
+                <li class="overview-row">
+                    <div><a class="person-name" href="{% url 'edit_task' task.pk %}">{{ task.title }}</a><p class="small muted">{{ task.get_priority_display }} приоритет</p></div>
+                    <time class="small muted" datetime="{{ task.due_date|date:'Y-m-d' }}">{{ task.due_date|date:"d.m.Y" }}</time>
+                </li>
+            {% empty %}<li class="muted">Предстоящих задач нет.</li>{% endfor %}
+        </ul>
+    </section>
+</div>
+<section class="surface content-card">
+    <h2>Последние действия</h2>
+    <p class="small muted">По времени создания кандидатов, вакансий и анализов.</p>
+    <ul class="overview-list">
+        {% for date, action, label, url in activity %}
+            <li class="overview-row">
+                <div><a class="person-name" href="{{ url }}">{{ label }}</a><div class="small muted">{{ action }}</div></div>
+                <time class="small muted" datetime="{{ date|date:'c' }}">{{ date|date:"d.m H:i" }}</time>
+            </li>
+        {% empty %}<li class="muted">Действий пока нет.</li>{% endfor %}
+    </ul>
+</section>
+{% endblock %}

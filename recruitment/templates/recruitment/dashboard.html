@@ -1,0 +1,74 @@
+{% extends "recruitment/base.html" %}
+{% load recruitment_ui static %}
+{% block title %}Кандидаты | AI Recruiter{% endblock %}
+{% block location %}Кандидаты{% endblock %}
+{% block extra_js %}
+    <script defer src="{% static 'recruitment/candidate_filters.js' %}"></script>
+    {% if view_mode == "board" %}
+        <link rel="stylesheet" href="{% static 'recruitment/kanban.css' %}">
+        <script defer src="{% static 'recruitment/kanban.js' %}"></script>
+    {% endif %}
+{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <h1>Кандидаты</h1>
+        <p class="muted">Управляйте откликами, назначайте вакансии и просматривайте результаты ИИ-анализа.</p>
+    </div>
+    <div class="actions">
+        <a class="button" href="{% url 'upload_resume' %}">{% include "recruitment/components/icon.html" with name="upload" %}Импорт резюме</a>
+        <a class="button primary" href="{% url 'add_candidate' %}">{% include "recruitment/components/icon.html" with name="plus" %}Новый кандидат</a>
+    </div>
+</header>
+
+<section class="stats" aria-label="Сводка по подбору">
+    {% include "recruitment/components/stat.html" with label="Всего кандидатов" value=total_candidates icon="users" tone="accent" %}
+    {% include "recruitment/components/stat.html" with label="Всего вакансий" value=total_vacancies icon="briefcase" tone="neutral" %}
+    {% include "recruitment/components/stat.html" with label="Активные вакансии" value=active_vacancies icon="activity" tone="success" %}
+    {% include "recruitment/components/stat.html" with label="На собеседовании" value=interview_candidates icon="calendar" tone="info" counter_id="interview-count" %}
+</section>
+
+<section class="surface directory" aria-labelledby="directory-title">
+    <div class="directory-header">
+        <div class="section-title">
+            <h2 id="directory-title">База кандидатов</h2>
+            <span class="count" id="directory-count" aria-live="polite">{{ candidates|length }}</span>
+        </div>
+        <nav class="view-switch actions" aria-label="Режим отображения кандидатов">
+            <a data-candidate-view="table" class="button{% if view_mode == 'table' %} primary{% endif %}" href="{% querystring view='table' %}" {% if view_mode == 'table' %}aria-current="page"{% endif %}>
+                {% include "recruitment/components/icon.html" with name="list" %}Таблица
+            </a>
+            <a data-candidate-view="board" class="button{% if view_mode == 'board' %} primary{% endif %}" href="{% querystring view='board' %}" {% if view_mode == 'board' %}aria-current="page"{% endif %}>
+                {% include "recruitment/components/icon.html" with name="kanban" %}Доска
+            </a>
+        </nav>
+        <form class="filters" id="candidate-filters" method="get" action="{% url 'dashboard' %}">
+            <input type="hidden" name="view" value="{{ view_mode }}">
+            <div class="search-field">
+                {% include "recruitment/components/icon.html" with name="search" %}
+                <input type="search" name="q" value="{{ query }}" placeholder="Имя или электронная почта" aria-label="Имя или электронная почта">
+            </div>
+            <select name="vacancy" aria-label="Вакансия">
+                <option value="">Все вакансии</option>
+                {% for vacancy in vacancy_options %}
+                    <option value="{{ vacancy.pk }}" {% if vacancy.pk|stringformat:"s" == vacancy_filter %}selected{% endif %}>{{ vacancy.title }}</option>
+                {% endfor %}
+            </select>
+            <select name="status" aria-label="Статус">
+                <option value="">Все статусы</option>
+                {% for status in status_options %}
+                    <option value="{{ status }}" {% if status == status_filter %}selected{% endif %}>{{ status }}</option>
+                {% endfor %}
+            </select>
+            <a class="button" id="candidate-reset" href="{% url 'dashboard' %}">Сбросить фильтры</a>
+        </form>
+    </div>
+    <p class="alert" id="candidate-filter-error" role="alert" hidden></p>
+    {% include "recruitment/components/candidate_results.html" %}
+    {% if view_mode == "board" %}
+        <div class="toasts" id="kanban-notifications"></div>
+        <div class="sr-only" id="kanban-announcement" role="status"></div>
+        <div class="sr-only" id="kanban-error" role="alert"></div>
+    {% endif %}
+</section>
+{% endblock %}

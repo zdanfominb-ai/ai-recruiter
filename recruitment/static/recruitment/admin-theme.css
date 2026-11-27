@@ -1,0 +1,42 @@
+:root[data-bs-theme="dark"] {
+    --bs-body-bg: #171820;
+    --bs-body-bg-rgb: 23, 24, 32;
+    --bs-secondary-bg: #1f202b;
+    --bs-secondary-bg-rgb: 31, 32, 43;
+    --bs-tertiary-bg: #111218;
+    --bs-tertiary-bg-rgb: 17, 18, 24;
+    --bs-border-color: #37394a;
+    --bs-primary: #9d80f1;
+    --bs-primary-rgb: 157, 128, 241;
+    --bs-link-color: #c2afff;
+    --bs-link-color-rgb: 194, 175, 255;
+    --bs-link-hover-color: #ded2ff;
+    --bs-link-hover-color-rgb: 222, 210, 255;
+    --bs-focus-ring-color: #a88bff66;
+    --bs-body-font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+[data-bs-theme="dark"] .btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #7049c8;
+    --bs-btn-border-color: #7049c8;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #7d55d4;
+    --bs-btn-hover-border-color: #7d55d4;
+    --bs-btn-active-bg: #603bb5;
+    --bs-btn-active-border-color: #603bb5;
+    --bs-btn-focus-shadow-rgb: 168, 139, 255;
+}
+
+[data-bs-theme="dark"] .app-sidebar .nav-link.active,
+[data-bs-theme="dark"] .page-item.active > .page-link {
+    color: #eee5ff;
+    background-color: #473465;
+    border-color: #664b90;
+}
+
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus {
+    border-color: #a88bff;
+    box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color);
+}

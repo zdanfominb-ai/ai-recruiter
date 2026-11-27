@@ -1,0 +1,7 @@
+{% extends "recruitment/base.html" %}
+{% block title %}Новый кандидат | AI Recruiter{% endblock %}
+{% block location %}Кандидаты / Новый кандидат{% endblock %}
+{% block content %}
+{% url 'add_candidate' as action %}
+{% include "recruitment/components/candidate_form.html" with heading="Новый кандидат" submit_label="Сохранить кандидата" form_action=action %}
+{% endblock %}

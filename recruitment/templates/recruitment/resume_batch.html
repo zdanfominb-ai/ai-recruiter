@@ -1,0 +1,49 @@
+{% extends "recruitment/base.html" %}
+{% load static %}
+{% block title %}Отчёт об импорте | AI Recruiter{% endblock %}
+{% block location %}Импорт резюме / Отчёт{% endblock %}
+{% block extra_js %}<script defer src="{% static 'recruitment/resume_batch.js' %}"></script>{% endblock %}
+{% block content %}
+<div class="narrow">
+    <a class="back-link" href="{% url 'upload_resume' %}">{% include "recruitment/components/icon.html" with name="left" %}К загрузке резюме</a>
+    <header class="page-header"><div><h1>Отчёт об импорте</h1><p class="muted">Новые карточки создаются со статусом «{{ default_status }}».</p></div></header>
+    <section class="surface content-card" id="resume-batch" data-state-url="{% url 'resume_batch_state' batch.pk %}">
+        <div hidden id="batch-csrf">{% csrf_token %}</div>
+        <div class="run-header">
+            <h2 id="batch-progress-label" role="status">Обработано {{ report.processed }} из {{ report.total }} резюме</h2>
+            <button type="button" class="button" id="batch-continue" hidden>Продолжить обработку</button>
+        </div>
+        <progress class="batch-progress" aria-labelledby="batch-progress-label" id="batch-progress" value="{{ report.processed }}" max="{{ report.total }}"></progress>
+        <p class="alert" role="alert" id="batch-error" hidden></p>
+        <ul class="resume-file-list" aria-label="Результаты по файлам">
+            {% for item in report.items %}
+                <li class="selected-file batch-file" data-item-id="{{ item.id }}">
+                    <span class="stat-icon accent">{% include "recruitment/components/icon.html" with name="file" %}</span>
+                    <div>
+                        <strong>{{ item.filename }}</strong>
+                        <small class="muted">{{ item.size|filesizeformat }}</small>
+                        <p class="small muted" data-item-message {% if not item.message %}hidden{% endif %}>{{ item.message }}</p>
+                        <div class="small actions" data-item-links>
+                            {% for link in item.links %}<a href="{{ link.url }}">Открыть карточку № {{ link.id }}</a>{% endfor %}
+                        </div>
+                    </div>
+                    <span class="badge batch-status" data-item-status data-state="{{ item.state }}">{{ item.label }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+        {% if not report.finished %}
+            <noscript>
+                <form method="post" action="{% url 'resume_batch_state' batch.pk %}">
+                    {% csrf_token %}<input type="hidden" name="next_file" value="1">
+                    <button class="button" type="submit">Обработать следующий файл</button>
+                </form>
+            </noscript>
+        {% endif %}
+        <footer class="card-footer" id="batch-summary" {% if not report.finished %}hidden{% endif %}>
+            <p class="muted" id="batch-totals">Добавлено: {{ report.counts.success }} · Дубликаты: {{ report.counts.duplicate }} · Ошибки: {{ report.counts.error }}</p>
+            <a class="button primary" href="{% url 'dashboard' %}">К базе кандидатов</a>
+        </footer>
+    </section>
+</div>
+{{ report|json_script:"batch-initial-state" }}
+{% endblock %}

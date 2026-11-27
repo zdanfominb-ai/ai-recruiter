@@ -1,0 +1,38 @@
+{% extends "recruitment/base.html" %}
+{% block title %}Собеседование | AI Recruiter{% endblock %}
+{% block location %}Собеседования / Встреча{% endblock %}
+{% block content %}
+<div class="narrow">
+    <a class="back-link" href="{% url 'interviews' %}">← К собеседованиям</a>
+    <header class="page-header"><h1>{% if editing %}Собеседование{% else %}Назначить собеседование{% endif %}</h1></header>
+    <form method="post" class="surface form-card">
+        {% csrf_token %}
+        {% if not editing %}<input type="hidden" name="request_key" value="{{ meeting.pk }}">{% endif %}
+        {% include "recruitment/components/form_fields.html" %}
+        <div class="form-footer actions">
+            <button class="button primary" type="submit">Сохранить</button>
+            <a class="button ghost" href="{% url 'interviews' %}">К календарю</a>
+        </div>
+    </form>
+    {% if editing %}
+        <section class="surface content-card history">
+            {% if meeting.location %}<p class="muted">Место встречи · {{ meeting.location|urlize }}</p>{% endif %}
+            <h2>Технические вопросы</h2>
+            {% if meeting.questions %}
+                <ol>{% for question in meeting.questions %}<li>{{ question }}</li>{% endfor %}</ol>
+            {% endif %}
+            {% if meeting.vacancy %}
+                <form method="post" action="{% url 'interview_questions' meeting.pk %}" data-loading="question-loading">
+                    {% csrf_token %}<button class="button" type="submit">Сгенерировать вопросы с ИИ</button>
+                </form>
+                <div class="loading-state" id="question-loading" role="status" hidden><span class="spinner" aria-hidden="true"></span>Локальная модель готовит вопросы.</div>
+            {% else %}<p class="muted">Для генерации вопросов выберите вакансию.</p>{% endif %}
+        </section>
+        {% if meeting.status == 'scheduled' or meeting.status == 'rescheduled' %}
+            <form class="card-footer" method="post" action="{% url 'cancel_interview' meeting.pk %}" data-confirm="Отменить собеседование?">
+                {% csrf_token %}<button class="button danger-button" type="submit">Отменить собеседование</button>
+            </form>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "recruitment/base.html" %}
+{% block title %}Карточка кандидата | AI Recruiter{% endblock %}
+{% block location %}Кандидаты / Карточка{% endblock %}
+{% block content %}
+{% url 'edit_candidate' candidate.pk as action %}
+{% include "recruitment/components/candidate_form.html" with heading="Редактирование кандидата" submit_label="Сохранить изменения" form_action=action %}
+{% endblock %}

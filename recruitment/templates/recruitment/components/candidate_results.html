@@ -1,0 +1,80 @@
+{% load recruitment_ui %}
+<div id="candidate-results" data-count="{{ candidates|length }}">
+    {% if view_mode == "board" %}
+        {% include "recruitment/components/kanban.html" %}
+    {% elif candidates %}
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Таблица кандидатов">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Кандидат</th>
+                        <th scope="col">Вакансия</th>
+                        <th scope="col">Статус</th>
+                        <th scope="col">Навыки</th>
+                        <th scope="col">Последний ИИ-анализ</th>
+                        <th scope="col"><span class="sr-only">Действия</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for candidate in candidates %}
+                        <tr>
+                            <td data-label="Кандидат">
+                                <div class="identity">
+                                    <span class="avatar" aria-hidden="true">{{ candidate.name|initials }}</span>
+                                    <div>
+                                        <a class="person-name" href="{% url 'edit_candidate' candidate.id %}">{{ candidate.name|default:"Не указано" }}</a>
+                                        {% if candidate.email %}<div class="small muted">{{ candidate.email }}</div>{% endif %}
+                                        <div class="small muted">{{ candidate.position|default:"Должность не указана" }} · {{ candidate.experience|experience_label }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td data-label="Вакансия">{{ candidate.vacancy|default:"Не назначена" }}</td>
+                            <td data-label="Статус"><span class="badge {{ candidate.status|status_tone }}"><span class="dot"></span>{{ candidate.status }}</span></td>
+                            <td data-label="Навыки">
+                                {% with skills=candidate.skills|skill_labels %}
+                                    <div class="chips">
+                                        {% for skill in skills|slice:":3" %}<span class="chip">{{ skill }}</span>{% empty %}<span class="muted">Не указаны</span>{% endfor %}
+                                        {% if skills|length > 3 %}
+                                            <details class="skill-overflow">
+                                                <summary class="chip" aria-label="Остальные навыки">+{{ skills|length|add:"-3" }}</summary>
+                                                <div class="chips extra-skills">{% for skill in skills|slice:"3:" %}<span class="chip">{{ skill }}</span>{% endfor %}</div>
+                                            </details>
+                                        {% endif %}
+                                    </div>
+                                {% endwith %}
+                            </td>
+                            <td data-label="Последний ИИ-анализ">
+                                {% if candidate.last_analysis_at %}
+                                    <a class="time-link" href="{% url 'candidate_analysis' candidate.id %}"><time datetime="{{ candidate.last_analysis_at|date:'c' }}">{{ candidate.last_analysis_at|date:"d.m.Y H:i" }}</time></a>
+                                {% else %}<span class="muted">Анализа пока нет</span>{% endif %}
+                            </td>
+                            <td class="row-actions">
+                                <details class="action-menu">
+                                    <summary class="icon-button" aria-label="Действия для {{ candidate.name|default:'кандидата без имени' }}" title="Действия">{% include "recruitment/components/icon.html" with name="more" %}</summary>
+                                    <div class="action-options">
+                                        <a href="{% url 'candidate_analysis' candidate.id %}">{% include "recruitment/components/icon.html" with name="sparkles" %}ИИ-анализ</a>
+                                        <a href="{% url 'candidate_matching' candidate.id %}">{% include "recruitment/components/icon.html" with name="briefcase" %}Сравнить вакансии</a>
+                                        <a href="{% url 'edit_candidate' candidate.id %}">{% include "recruitment/components/icon.html" with name="edit" %}Редактировать</a>
+                                        <a class="danger-text" href="{% url 'delete_candidate' candidate.id %}">{% include "recruitment/components/icon.html" with name="trash" %}Удалить</a>
+                                    </div>
+                                </details>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty">
+            <span class="empty-icon">{% include "recruitment/components/icon.html" with name="search" %}</span>
+            {% if has_filters %}
+                <h3>Кандидаты не найдены</h3>
+                <p>Измените запрос или условия поиска.</p>
+            {% else %}
+                <h3>Кандидаты не найдены</h3>
+                <p>Добавьте кандидата вручную или заполните карточку из резюме.</p>
+                <a class="button" href="{% url 'add_candidate' %}">Добавить кандидата</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>

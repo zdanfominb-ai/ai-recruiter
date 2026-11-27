@@ -1,0 +1,56 @@
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.envrc
+.netrc
+.pypirc
+.git-credentials
+local_settings.py
+*.pem
+*.key
+*.pfx
+*.p12
+*.kdbx
+credentials*.json
+secrets*.json
+secrets*.toml
+.aws/
+.codex/
+.agents/
+
+# Local databases, backups, uploads, and exports
+*.sqlite3*
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.sql
+backups/
+media/
+uploads/
+resumes/
+exports/
+*.pdf
+*.docx
+
+# Python, generated assets, and local verification
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+staticfiles/
+*.egg-info/
+.publication-check-*/
+
+# Editors and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+*.log

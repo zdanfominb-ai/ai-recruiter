@@ -1,0 +1,26 @@
+{% extends "recruitment/base.html" %}
+{% load static %}
+{% block title %}{{ page_title }} | AI Recruiter{% endblock %}
+{% block location %}Вакансии / {{ page_title }}{% endblock %}
+{% block extra_js %}<script defer src="{% static 'recruitment/skills.js' %}"></script>{% endblock %}
+{% block content %}
+<div class="narrow">
+    <a class="back-link" href="{% url 'vacancies' %}">{% include "recruitment/components/icon.html" with name="left" %}К вакансиям</a>
+    <header class="page-header"><div><h1>{{ page_title }}</h1><p class="muted">Укажите требования, по которым будете сравнивать кандидатов.</p></div></header>
+    <form method="post" class="surface form-card">
+        {% csrf_token %}
+        {% include "recruitment/components/form_fields.html" %}
+        <footer class="form-footer actions">
+            <button class="button primary" type="submit">{% include "recruitment/components/icon.html" with name="check" %}Сохранить вакансию</button>
+            <a class="button ghost" href="{% url 'vacancies' %}">Отмена</a>
+        </footer>
+    </form>
+</div>
+<template id="skill-editor-template">
+    <div class="skill-editor">
+        <div class="chips skill-tags" role="group" aria-label="Добавленные навыки"></div>
+        <input type="text" autocomplete="off">
+        <span class="small muted" id="skill-entry-help">Введите навык и нажмите Enter</span>
+    </div>
+</template>
+{% endblock %}

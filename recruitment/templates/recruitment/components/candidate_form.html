@@ -1,0 +1,17 @@
+<div class="narrow">
+    <a class="back-link" href="{% url 'dashboard' %}">{% include "recruitment/components/icon.html" with name="left" %}К кандидатам</a>
+    <header class="page-header">
+        <div>
+            <h1>{{ heading }}</h1>
+            {% if candidate %}<p class="muted">{{ candidate.name|default:"Не указано" }}</p>{% endif %}
+        </div>
+    </header>
+    <form class="surface form-card" method="post" action="{{ form_action }}">
+        {% csrf_token %}
+        {% include "recruitment/components/form_fields.html" %}
+        <footer class="form-footer actions">
+            <button type="submit" class="button primary">{% include "recruitment/components/icon.html" with name="check" %}{{ submit_label }}</button>
+            <a class="button ghost" href="{% url 'dashboard' %}">Отмена</a>
+        </footer>
+    </form>
+</div>

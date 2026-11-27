@@ -1,0 +1,18 @@
+.overview-heading { flex-wrap: wrap; }
+.overview-list { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.overview-row { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding-block: 7px; border-bottom: 1px solid var(--line); }
+.overview-row:last-child { border-bottom: 0; }
+.overview-row > div { min-width: 0; overflow-wrap: anywhere; }
+.overview-row time { white-space: nowrap; flex-shrink: 0; }
+.overview-status { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.overview-status .badge { justify-self: start; }
+.overview-status progress { width: 100%; height: 8px; accent-color: var(--primary); }
+.overview-chart { display: flex; height: 126px; padding-bottom: 18px; gap: clamp(2px, .6vw, 7px); }
+.overview-bar { position: relative; display: flex; flex: 1 1 0; min-width: 0; align-items: flex-end; }
+.overview-bar span { width: 100%; height: var(--bar-height); border-radius: 4px 4px 0 0; background: var(--primary); }
+.overview-bar small { position: absolute; top: 100%; left: 0; color: var(--muted); font-size: var(--font-caption); white-space: nowrap; }
+.overview-bar:last-child small { left: auto; right: 0; }
+@media (max-width: 380px) {
+    .overview-row { flex-wrap: wrap; gap: 4px; }
+    .overview-chart { gap: 2px; }
+}

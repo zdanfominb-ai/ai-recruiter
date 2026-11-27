@@ -1,0 +1,8 @@
+{% load recruitment_ui %}
+<div class="chips">
+    {% for skill in value|skill_labels %}
+        <span class="chip">{{ skill }}</span>
+    {% empty %}
+        <span class="muted">Не указаны</span>
+    {% endfor %}
+</div>

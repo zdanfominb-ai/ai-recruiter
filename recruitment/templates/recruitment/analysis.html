@@ -1,0 +1,110 @@
+{% extends "recruitment/base.html" %}
+{% load recruitment_ui %}
+{% block title %}ИИ-анализ | AI Recruiter{% endblock %}
+{% block location %}Кандидаты / ИИ-анализ{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'dashboard' %}">{% include "recruitment/components/icon.html" with name="left" %}К кандидатам</a>
+<header class="page-header">
+    <div><h1>ИИ-анализ кандидата</h1><p class="muted">Сопоставьте данные резюме с требованиями вакансии и подготовьте вопросы к собеседованию.</p></div>
+    <a class="button" href="{% url 'edit_candidate' candidate.pk %}">{% include "recruitment/components/icon.html" with name="user" %}Карточка кандидата</a>
+</header>
+<div class="card-grid overview-grid">
+    <section class="surface content-card">
+        <div class="identity">
+            <span class="avatar" aria-hidden="true">{{ candidate.name|initials }}</span>
+            <div><h2>{{ candidate.name|default:"Не указано" }}</h2><p class="muted small">{{ candidate.position|default:"Не указано" }}</p></div>
+        </div>
+        <dl class="metadata"><div><dt>Стаж</dt><dd>{{ candidate.experience|experience_label }}</dd></div>
+        {% if candidate.commercial_experience is not None %}<div><dt>Коммерческий стаж</dt><dd>{{ candidate.commercial_experience }} г.</dd></div>{% endif %}</dl>
+        <div class="field-label">Заявленные навыки</div>
+        {% include "recruitment/components/skills.html" with value=candidate.skills %}
+    </section>
+    <section class="surface content-card">
+        <div class="identity">
+            <span class="stat-icon neutral">{% include "recruitment/components/icon.html" with name="briefcase" %}</span>
+            <div><h2>{{ candidate.vacancy.title|default:"Вакансия не назначена" }}</h2><p class="muted small">Требования вакансии</p></div>
+        </div>
+        {% if candidate.vacancy %}
+            <dl class="metadata"><div><dt>Минимальный стаж</dt><dd>{{ candidate.vacancy.min_experience }} г.</dd></div></dl>
+            <div class="field-label">Обязательные навыки</div>
+            {% include "recruitment/components/skills.html" with value=candidate.vacancy.required_skills %}
+        {% else %}
+            <a class="button" href="{% url 'candidate_matching' candidate.pk %}">Выбрать вакансию</a>
+        {% endif %}
+    </section>
+</div>
+<section class="surface content-card analysis-run">
+    <div class="run-header">
+        <div class="identity">
+            <span class="stat-icon accent">{% include "recruitment/components/icon.html" with name="sparkles" %}</span>
+            <div><h2>Анализ и подбор вакансий</h2><p class="muted small">Локальная модель Qwen2.5 7B</p></div>
+        </div>
+        <div class="actions">
+            {% if comparisons %}
+                <form method="post" data-loading="analysis-loading">
+                    {% csrf_token %}<input type="hidden" name="analysis_mode" value="overview">
+                    <button type="submit" class="button{% if not candidate.vacancy %} primary{% endif %}">{% include "recruitment/components/icon.html" with name="sparkles" %}Подобрать вакансии с ИИ</button>
+                </form>
+            {% endif %}
+            {% if candidate.vacancy %}
+                <form method="post" data-loading="analysis-loading">
+                    {% csrf_token %}<input type="hidden" name="analysis_mode" value="detail">
+                    <button type="submit" class="button primary">{% include "recruitment/components/icon.html" with name="sparkles" %}{% if history %}Повторить ИИ-анализ{% else %}Запустить ИИ-анализ{% endif %}</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+    <div class="loading-state" id="analysis-loading" role="status" hidden>
+        <span class="spinner" aria-hidden="true"></span><span><strong>Идёт ИИ-анализ</strong><small>Модель готовит пояснения или вопросы для собеседования.</small></span>
+    </div>
+    {% if error %}<div class="alert" role="alert">{% include "recruitment/components/icon.html" with name="alert" %}<span>{{ error }}</span></div>{% endif %}
+</section>
+<section class="history" aria-labelledby="vacancy-overview-title">
+    <h2 id="vacancy-overview-title">Подходящие вакансии</h2>
+    <p class="muted">Показаны все активные вакансии. Совпадение означает, что навык указан в карточке. Если сведений или подтверждения нет, навык стоит уточнить.</p>
+    <div class="card-grid overview-grid">
+        {% for item in comparisons %}
+            {% include "recruitment/components/vacancy_comparison.html" with allow_assignment=True %}
+        {% empty %}
+            <div class="surface empty"><h3>Активных вакансий пока нет.</h3><a class="button" href="{% url 'vacancies' %}">К вакансиям</a></div>
+        {% endfor %}
+    </div>
+</section>
+<section class="history" aria-labelledby="history-title">
+    <h2 id="history-title">История ИИ-анализа</h2>
+    <p class="muted">Сохранённые результаты отражают данные на момент анализа и требуют проверки рекрутером.</p>
+    {% for entry in history %}
+        <details class="surface history-entry" {% if forloop.first %}open{% endif %}>
+            <summary>
+                <span class="stat-icon neutral">{% include "recruitment/components/icon.html" with name="file" %}</span>
+                <div><strong>{{ entry.vacancy_title }}</strong><time class="muted small" datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:"d.m.Y H:i" }}</time></div>
+                <span class="disclosure">{% include "recruitment/components/icon.html" with name="down" %}</span>
+            </summary>
+            <div class="history-body">
+                {% if entry.snapshot.kind == "vacancy_overview" %}
+                    <p class="muted">{{ entry.result }}</p>
+                    <div class="card-grid">
+                        {% for item in entry.snapshot.vacancies %}
+                            {% include "recruitment/components/vacancy_comparison.html" with allow_assignment=False %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                <details class="snapshot">
+                    <summary>Данные на момент анализа</summary>
+                    <dl class="snapshot-data">
+                        <div><dt>Должность</dt><dd>{{ entry.snapshot.position|default:"—" }}</dd></div>
+                        <div><dt>Стаж</dt><dd>{{ entry.snapshot.experience|experience_label }}</dd></div>
+                        <div><dt>Заявленные навыки</dt><dd>{{ entry.snapshot.skills|default:"—" }}</dd></div>
+                        <div><dt>Требования</dt><dd>{{ entry.snapshot.required_skills|default:"—" }} · Стаж: {{ entry.snapshot.min_experience|default_if_none:"—" }} г.</dd></div>
+                        <div><dt>Описание вакансии</dt><dd>{{ entry.snapshot.description|default:"—" }}</dd></div>
+                    </dl>
+                </details>
+                {% include "recruitment/components/analysis_report.html" %}
+                {% endif %}
+            </div>
+        </details>
+    {% empty %}
+        <div class="surface empty"><span class="empty-icon">{% include "recruitment/components/icon.html" with name="clock" %}</span><h3>Сохранённых анализов пока нет.</h3><p>Здесь появятся результаты после запуска ИИ-анализа.</p></div>
+    {% endfor %}
+</section>
+{% endblock %}
